@@ -1,0 +1,22 @@
+name: LLM review
+
+# The local LLM reviewer (biwbass/llm-reviewer): one review per push, from the
+# homelab GPU model, posted by the llm-review-biwbass App. With `verdicts:
+# true` below, it may approve or request changes. Repo-specific notes for it
+# go in .github/llm-review.md.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  review:
+    uses: biwbass/llm-reviewer/.github/workflows/review.yml@f39392ab8589169d22e2703267e8e70d1a0e9ff6 # v1.7.1
+    # Lets the review approve or request changes, not just comment.
+    with:
+      reviewer-ref: f39392ab8589169d22e2703267e8e70d1a0e9ff6 # v1.7.1, keep in step with uses: above
+      verdicts: true
+      resolve-threads: true
+    permissions:
+      contents: read
+      pull-requests: write

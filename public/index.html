@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics → Quantum Computing Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+
+  :root {
+    --bg: #080c14;
+    --panel: #0d1525;
+    --border: #1a2a45;
+    --accent1: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --done: #10b981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(0,212,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, rgba(124,58,237,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(0,212,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 35%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 90%, rgba(124,58,237,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 55%, rgba(0,212,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 45%, rgba(255,255,255,0.15) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header { text-align: center; margin-bottom: 56px; }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent1);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s forwards;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.25s forwards;
+  }
+
+  h1 .glow {
+    color: var(--accent1);
+    text-shadow: 0 0 30px rgba(0,212,255,0.5);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.4s forwards;
+  }
+
+  .progress-wrapper {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.55s forwards;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1));
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .phase {
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .phase.visible { opacity: 1; transform: translateY(0); }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .phase-badge.p1 { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+  .phase-badge.p2 { background: rgba(0,212,255,0.1); color: var(--accent1); border: 1px solid rgba(0,212,255,0.25); }
+  .phase-badge.p3 { background: rgba(245,158,11,0.1); color: var(--accent3); border: 1px solid rgba(245,158,11,0.25); }
+  .phase-badge.p4 { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+
+  .phase-title { font-size: 20px; font-weight: 700; }
+
+  .phase-toggle { margin-left: auto; color: var(--muted); font-size: 18px; transition: transform 0.3s; }
+  .phase.collapsed .phase-toggle { transform: rotate(-90deg); }
+
+  .objectives {
+    display: grid;
+    gap: 10px;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .phase.collapsed .objectives { max-height: 0 !important; }
+
+  .objective-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .objective-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+
+  .objective-card:hover { border-color: rgba(0,212,255,0.3); transform: translateX(3px); }
+
+  .objective-card.completed { background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.25); }
+  .objective-card.completed::before { background: var(--done); }
+
+  .checkbox {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    font-size: 11px;
+  }
+
+  .objective-card.completed .checkbox { background: var(--done); border-color: var(--done); color: white; }
+
+  .obj-content { flex: 1; }
+
+  .obj-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+  .objective-card.completed .obj-title { color: var(--done); text-decoration: line-through; text-decoration-color: rgba(16,185,129,0.4); }
+
+  .obj-desc { font-size: 12px; color: var(--muted); line-height: 1.5; font-family: 'Space Mono', monospace; }
+
+  .obj-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(0,212,255,0.08);
+    color: var(--accent1);
+    border: 1px solid rgba(0,212,255,0.15);
+    margin-top: 8px;
+    display: inline-block;
+    letter-spacing: 1px;
+  }
+
+  .destination {
+    margin-top: 40px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(0,212,255,0.1));
+    border: 1px solid rgba(124,58,237,0.4);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.6s 1.2s forwards;
+  }
+
+  .destination::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(124,58,237,0.08) 0%, transparent 60%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  .destination-label { font-family: 'Space Mono', monospace; font-size: 10px; color: #a78bfa; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+  .destination h2 { font-size: 22px; font-weight: 800; color: #a78bfa; margin-bottom: 8px; }
+  .destination p { font-size: 13px; color: var(--muted); max-width: 500px; margin: 0 auto; font-family: 'Space Mono', monospace; line-height: 1.6; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .confetti-dot {
+    position: fixed;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: confettiFall 1s ease-out forwards;
+    z-index: 999;
+  }
+
+  @keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(80px) scale(0.3); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Personal Learning Roadmap</div>
+    <h1>Physics → <span class="glow">Quantum Computing</span></h1>
+    <p class="subtitle">From zero to quantum — check off each objective as you master it.</p>
+  </header>
+
+  <div class="progress-wrapper">
+    <div class="progress-label">
+      <span>Overall Progress</span>
+      <span id="progress-text">0 / 20 completed</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div id="roadmap"></div>
+
+  <div class="destination">
+    <div class="destination-label">Final Destination</div>
+    <h2>Quantum Computing</h2>
+    <p>Understand qubits, superposition, entanglement, and quantum algorithms like Shor's and Grover's — built on your solid physics foundation.</p>
+  </div>
+</div>
+
+<script>
+const phases = [
+  {
+    id: 1, badge: "Phase 1", cls: "p1",
+    title: "Classical Mechanics & Motion",
+    objectives: [
+      { title: "Describe Newton's Three Laws of Motion", desc: "Inertia, F=ma, action & reaction — the bedrock of all physics.", tag: "MECHANICS" },
+      { title: "Solve basic kinematics problems", desc: "Calculate position, velocity, and acceleration over time.", tag: "MATH + PHYSICS" },
+      { title: "Explain work, energy, and conservation", desc: "Understand potential vs. kinetic energy and why energy is always conserved.", tag: "ENERGY" },
+      { title: "Describe waves and oscillations", desc: "Frequency, wavelength, amplitude — key to understanding light and quantum waves.", tag: "WAVES" },
+      { title: "Explain gravitational force and fields", desc: "Understand how mass creates force at a distance — your first 'field' concept.", tag: "GRAVITY" },
+    ]
+  },
+  {
+    id: 2, badge: "Phase 2", cls: "p2",
+    title: "Electricity, Magnetism & Light",
+    objectives: [
+      { title: "Describe electric charge, fields, and forces", desc: "Coulomb's law, electric potential, and how charges interact.", tag: "ELECTROSTATICS" },
+      { title: "Explain electric circuits (Ohm's Law)", desc: "Voltage, current, resistance — the foundation for understanding semiconductors.", tag: "CIRCUITS" },
+      { title: "Understand magnetic fields and induction", desc: "How magnets work and how moving charges create magnetic fields.", tag: "MAGNETISM" },
+      { title: "Describe the electromagnetic spectrum", desc: "Radio waves to gamma rays — and how light is an EM wave.", tag: "LIGHT" },
+      { title: "Explain wave-particle duality (intro)", desc: "Light sometimes acts like a wave, sometimes a particle — your first quantum hint.", tag: "BRIDGE CONCEPT" },
+    ]
+  },
+  {
+    id: 3, badge: "Phase 3", cls: "p3",
+    title: "Modern Physics Foundations",
+    objectives: [
+      { title: "Explain the photoelectric effect", desc: "Einstein's Nobel-winning insight: light comes in quantized packets called photons.", tag: "QUANTUM INTRO" },
+      { title: "Describe atomic structure and energy levels", desc: "Electrons occupy discrete energy levels — the atom is already quantized.", tag: "ATOMIC PHYSICS" },
+      { title: "Understand the Uncertainty Principle", desc: "You cannot know both position and momentum precisely — Heisenberg's core insight.", tag: "QUANTUM MECHANICS" },
+      { title: "Explain wave functions and probability", desc: "Quantum particles are described by probability waves, not definite paths.", tag: "WAVE FUNCTIONS" },
+      { title: "Understand superposition and measurement", desc: "A quantum system can be in multiple states at once — until you measure it.", tag: "KEY CONCEPT" },
+    ]
+  },
+  {
+    id: 4, badge: "Phase 4", cls: "p4",
+    title: "Quantum Physics Bridge",
+    objectives: [
+      { title: "Explain quantum entanglement", desc: "Two particles can be correlated regardless of distance — Einstein called it 'spooky action at a distance'.", tag: "ENTANGLEMENT" },
+      { title: "Understand quantum tunneling", desc: "Particles can pass through barriers — key to transistors and quantum gates.", tag: "TUNNELING" },
+      { title: "Describe spin and quantum states", desc: "Particles have intrinsic angular momentum (spin) — the physical basis of qubits.", tag: "QUBITS" },
+      { title: "Explain Schrodinger's equation (conceptually)", desc: "The master equation governing how quantum states evolve over time.", tag: "MATH" },
+      { title: "Connect quantum physics to computing concepts", desc: "Map superposition to qubits, entanglement to quantum gates, measurement to readout.", tag: "QUANTUM COMPUTING" },
+    ]
+  }
+];
+
+const TOTAL = phases.reduce((s, p) => s + p.objectives.length, 0);
+// Progress lives in the server's database, so it follows you across browsers.
+// localStorage is only read once, to carry over progress ticked before the
+// database existed.
+let completed = {};
+
+function saveItem(key, value) {
+  fetch('/api/progress/' + encodeURIComponent(key), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed: value })
+  }).then(function(r) {
+    if (!r.ok) throw new Error(r.status);
+  }).catch(function() {
+    // Undo the optimistic tick so the page never shows progress that was not kept.
+    completed[key] = !value;
+    render();
+  });
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/progress');
+    if (!r.ok) return;
+    completed = await r.json();
+    if (Object.keys(completed).length === 0) {
+      let old = {};
+      try { old = JSON.parse(localStorage.getItem('qc-roadmap') || '{}'); } catch (e) {}
+      Object.keys(old).filter(function(k) { return old[k]; }).forEach(function(k) {
+        completed[k] = true;
+        saveItem(k, true);
+      });
+    }
+    render();
+  } catch (e) {}
+}
+
+function updateProgress() {
+  const count = Object.values(completed).filter(Boolean).length;
+  document.getElementById('progress-text').textContent = count + ' / ' + TOTAL + ' completed';
+  document.getElementById('progress-fill').style.width = ((count/TOTAL)*100) + '%';
+}
+
+function confetti(x, y) {
+  const colors = ['#00d4ff','#7c3aed','#10b981','#f59e0b','#f472b6'];
+  for (let i = 0; i < 10; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'confetti-dot';
+    dot.style.left = (x + (Math.random()-0.5)*80) + 'px';
+    dot.style.top = (y + (Math.random()-0.5)*40) + 'px';
+    dot.style.background = colors[Math.floor(Math.random()*colors.length)];
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 1100);
+  }
+}
+
+function render() {
+  const container = document.getElementById('roadmap');
+  container.innerHTML = '';
+
+  phases.forEach((phase, pi) => {
+    const phaseEl = document.createElement('div');
+    phaseEl.className = 'phase';
+    phaseEl.style.transitionDelay = (0.05 * pi) + 's';
+
+    const header = document.createElement('div');
+    header.className = 'phase-header';
+    header.innerHTML =
+      '<span class="phase-badge ' + phase.cls + '">' + phase.badge + '</span>' +
+      '<span class="phase-title">' + phase.title + '</span>' +
+      '<span class="phase-toggle">▾</span>';
+
+    const objList = document.createElement('div');
+    objList.className = 'objectives';
+
+    phase.objectives.forEach((obj, oi) => {
+      const key = pi + '-' + oi;
+      const card = document.createElement('div');
+      card.className = 'objective-card' + (completed[key] ? ' completed' : '');
+      card.innerHTML =
+        '<div class="checkbox">' + (completed[key] ? '✓' : '') + '</div>' +
+        '<div class="obj-content">' +
+          '<div class="obj-title">' + obj.title + '</div>' +
+          '<div class="obj-desc">' + obj.desc + '</div>' +
+          '<span class="obj-tag">' + obj.tag + '</span>' +
+        '</div>';
+
+      card.addEventListener('click', function(e) {
+        completed[key] = !completed[key];
+        saveItem(key, completed[key]);
+        if (completed[key]) confetti(e.clientX, e.clientY);
+        render();
+        updateProgress();
+      });
+
+      objList.appendChild(card);
+    });
+
+    header.addEventListener('click', function() {
+      phaseEl.classList.toggle('collapsed');
+      objList.style.maxHeight = phaseEl.classList.contains('collapsed') ? '0' : objList.scrollHeight + 'px';
+    });
+
+    phaseEl.appendChild(header);
+    phaseEl.appendChild(objList);
+    container.appendChild(phaseEl);
+
+    requestAnimationFrame(function() {
+      objList.style.maxHeight = objList.scrollHeight + 'px';
+      setTimeout(function() { phaseEl.classList.add('visible'); }, 80 + pi * 80);
+    });
+  });
+
+  updateProgress();
+}
+
+render();
+load();
+</script>
+</body>
+</html>
