@@ -11,4 +11,4 @@ kept in a SQLite database, so it is the same in every browser.
 
 Run locally with `npm start` (database in `./roadmap.db`). Deployed at
 `physics.jordanthomas.site` (LAN only) by `biwbass/homelab-webapps`; merges to
-`main` build an arm64 image and open the image-tag bump PR there.
+`main` build an arm64 and amd64 image and open the image-tag bump PR there.
