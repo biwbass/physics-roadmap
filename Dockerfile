@@ -12,8 +12,8 @@ RUN mkdir /data
 # Only Node and the libraries it needs: no npm, shell or wget. The app uses
 # none of them, and npm's bundled packages were most of the image's CVEs.
 #
-# Pinned by digest, so image-scan.yml scans the base that is deployed. To pick
-# up fixes, update the digest.
+# Pinned by digest, so image-scan.yml scans the base that is deployed.
+# Renovate updates the digests.
 FROM gcr.io/distroless/nodejs24-debian13:latest@sha256:51e7a46572a894c9c7be64145d557fc3f9ae167d52b86aa9dcf8daea99d06e55
 WORKDIR /app
 COPY package.json server.js ./

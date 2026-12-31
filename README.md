@@ -19,7 +19,9 @@ Run locally with `npm start` (database in `./roadmap.db`). Deployed at
 on every push to `main` and once a week. High and critical ones show up under
 Security > Code scanning. They never fail the build.
 
-To pick up fixes, put the new digest of the base image in the `Dockerfile`:
+Renovate opens a weekly PR when a base image or action has an update
+(`renovate.json`, run by biwbass/homelab-infra's `renovate` workflow). To pick
+up a base image fix sooner, put its new digest in the `Dockerfile`:
 
 ```bash
 docker buildx imagetools inspect gcr.io/distroless/nodejs24-debian13:latest --format '{{.Manifest.Digest}}'
