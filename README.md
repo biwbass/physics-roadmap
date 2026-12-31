@@ -12,3 +12,15 @@ kept in a SQLite database, so it is the same in every browser.
 Run locally with `npm start` (database in `./roadmap.db`). Deployed at
 `physics.jordanthomas.site` (LAN only) by `biwbass/homelab-webapps`; merges to
 `main` build an arm64 and amd64 image and open the image-tag bump PR there.
+
+## Image scans
+
+`.github/workflows/image-scan.yml` scans the image for known CVEs on every PR,
+on every push to `main` and once a week. High and critical ones show up under
+Security > Code scanning. They never fail the build.
+
+To pick up fixes, put the new digest of the base image in the `Dockerfile`:
+
+```bash
+docker buildx imagetools inspect gcr.io/distroless/nodejs24-debian13:latest --format '{{.Manifest.Digest}}'
+```
