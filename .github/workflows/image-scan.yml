@@ -1,0 +1,50 @@
+name: image-scan
+
+# Scans the image for known CVEs and posts the high and critical ones to the
+# Security tab (Code scanning). It reports and never blocks: a CVE published
+# today shouldn't stop an unrelated change from deploying.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1" # Mondays, for CVEs published since the last push
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    # GitHub's runner, not `biwbass`: Trivy's database is heavy for the Pis.
+    # It can't reach the homelab registry, so it builds the image itself, from
+    # the same pinned base images.
+    runs-on: ubuntu-latest
+    # A fork's token can't upload results.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      security-events: write # to upload the results
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Build image
+        run: docker build -t physics-roadmap:scan .
+
+      - name: Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: physics-roadmap:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          format: sarif
+          output: trivy.sarif
+
+      - name: Post to the Security tab
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy.sarif
+          category: image
